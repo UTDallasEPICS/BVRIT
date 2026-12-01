@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import userRegistrationModel from "./registrationModel";
+import userRegistrationModel from "./registrationModel.js";
 const userSchema = new mongoose.Schema({
     userId: {
         type: mongoose.Schema.Types.ObjectId,
