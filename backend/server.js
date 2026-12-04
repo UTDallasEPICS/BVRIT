@@ -16,6 +16,7 @@ import adminRouter from './routes/adminRouter.js';
 import { isAuthenticated } from './middleware/isAuthenticated.js';
 import { isAdmin } from './middleware/isAdmin.js';
 import fetchUserRouter from './routes/fetchUserRouter.js';
+
 import updateUserProfileRouter from './routes/updateUserProfileRouter.js';
 const backendDir = dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: resolve(backendDir, '.env') });

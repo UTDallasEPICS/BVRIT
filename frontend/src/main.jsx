@@ -18,6 +18,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import AdoptionRequests from "./pages/AdoptionRequests";
 import AddPet from "./pages/AddPet";
 import AdminPets from "./pages/AdminPets";
+import Profile from "./pages/Profile";
 import { GoogleOAuthProvider } from '@react-oauth/google'
 const router = createBrowserRouter([
   {
@@ -39,6 +40,10 @@ const router = createBrowserRouter([
       {
         path: "assistant",
         element: <Assistant />,
+      },
+      {
+        path: "profile",
+        element: <Profile />,
       },
       {
          path: 'adopt/:petId',

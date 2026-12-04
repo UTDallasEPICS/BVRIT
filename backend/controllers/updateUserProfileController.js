@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import profile from "../models/userProfilesModel.js";
 
 export const updateUserProfile = async (req, res) => {
@@ -60,17 +61,13 @@ export const updateUserProfile = async (req, res) => {
         const updatedProfile = await profile
             .findOneAndUpdate(
                 { userId: req.session.user.id },
-                { $set: updates },
-                { new: true, runValidators: true }
+                {
+                    $set: updates,
+                    $setOnInsert: { userId: req.session.user.id }
+                },
+                { new: true, runValidators: true, upsert: true }
             )
             .select("gender location phone address");
-
-        if (!updatedProfile) {
-            return res.status(404).json({
-                success: false,
-                message: "Profile not found"
-            });
-        }
 
         return res.status(200).json({
             success: true,

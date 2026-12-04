@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import axios from "axios";
 import { GoogleLogin } from "@react-oauth/google";
 import "../auth.css";
@@ -215,7 +215,6 @@ function LoginPage({ onSwitch }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [remember, setRemember] = useState(false);
   const [error, setError] = useState("");
   const googleIdTokenRef = useRef(null);
   const googleLoginPendingRef = useRef(false);
@@ -337,24 +336,10 @@ function LoginPage({ onSwitch }) {
           }
         />
 
-        <div className="remember-row">
-
-          <label className="remember-label">
-            <input
-              type="checkbox"
-              checked={remember}
-              onChange={(e) =>
-                setRemember(e.target.checked)
-              }
-            />
-
-            <span>Remember me</span>
-          </label>
-
+        <div className="forgot-password-row">
           <button className="forgot-button" type="button">
             Forgot password?
           </button>
-
         </div>
 
         {error && <p role="alert">{error}</p>}
@@ -566,7 +551,12 @@ function SignupPage({ onSwitch }) {
 }
 
 export default function Auth() {
+  const [searchParams] = useSearchParams();
   const [page, setPage] = useState("login");
+
+  useEffect(() => {
+    setPage(searchParams.get("mode") === "signup" ? "signup" : "login");
+  }, [searchParams]);
 
   return (
     <div className="auth-page">

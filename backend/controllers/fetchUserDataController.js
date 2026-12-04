@@ -6,23 +6,21 @@ export const userData = async (req, res) => {
         const userId = req.session.user.id;
 
         const userProfile = await profile
-            .findOne({ userId })
+            .findOneAndUpdate(
+                { userId },
+                { $setOnInsert: { userId } },
+                { new: true, upsert: true, setDefaultsOnInsert: true }
+            )
             .select("userId gender location phone address")
             .populate("userId", "fname email");
 
-        if (!userProfile) {
-            return res.status(404).json({
-                success: false,
-                message: "Profile not found"
-            });
-        }
-
-        const approvedApplications = await adoptionApplicationModel
-            .find({ userId, status: "Approved" })
-            .select("petId")
+        const applicationHistory = await adoptionApplicationModel
+            .find({ userId })
+            .select("petId status createdAt")
             .populate("petId", "name age gender imagePath adoptionStatus");
 
-        const adoptedPets = approvedApplications
+        const adoptedPets = applicationHistory
+            .filter((application) => application.status === "Approved")
             .map((application) => application.petId)
             .filter(Boolean);
 
@@ -30,7 +28,8 @@ export const userData = async (req, res) => {
             success: true,
             data: {
                 profile: userProfile,
-                adoptedPets
+                adoptedPets,
+                applicationHistory
             }
         });
     } catch (error) {
