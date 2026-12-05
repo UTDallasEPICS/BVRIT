@@ -29,6 +29,10 @@ const DOCUMENT_FORMAT = (
  * }
  */
 export async function askQuestion(prompt, onToken) {
+  // START INITIAL TIMER
+  const startTime = performance.now();
+  let ttft = undefined; // Time to First Token
+
   // 1: embed question
   const embedding = await requestJSON(OLLAMA_URL + "/api/embed", {
     method: "POST",
@@ -80,9 +84,7 @@ export async function askQuestion(prompt, onToken) {
   ];
   
   // 4: Query Qwen through Ollama with streaming
-  console.log("Querying chat model...");
-
-  const startTime = performance.now();
+  const generationTimeStart = performance.now();
 
   const llmResponse = await fetch(OLLAMA_URL + "/api/chat", {
     method: "POST",
@@ -125,8 +127,10 @@ export async function askQuestion(prompt, onToken) {
       const token = data.message.content;
       fullResponse += token;
 
-      // Send each piece to the terminal immediately
+      // Send each piece to the terminal immediately, if onToken is given
       if (typeof onToken === "function") {
+        if (!ttft)
+          ttft = (performance.now() - startTime) / 1000;
         onToken(token);
       }
     }
@@ -165,8 +169,14 @@ export async function askQuestion(prompt, onToken) {
     );
   }
 
+  // CALCULATE TIME METRICS & PRINT
   const generationTime =
-    (performance.now() - startTime) / 1000;
+    (performance.now() - generationTimeStart) / 1000;
+
+  console.log("\n\x1b[1;36mChatbot query time metrics:\x1b[m");
+  console.log("Run time: " + (performance.now() - startTime) / 1000 + " seconds");
+  console.log("Generation time: " + generationTime + " seconds");
+  if (typeof onToken === "function") console.log("Time to first token: " + ttft + " seconds");
 
   // Return the generated response and retrieved sources
   return {
